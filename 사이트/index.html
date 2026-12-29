@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>귀신회사</title>
+<meta name="description" content="퇴마 실적 0건, 채용 실적 47명. 퇴마는 안 하고 귀신만 뽑는 퇴마 회사의 하루">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0c1a20;--night:#0e2a33;--moon:#efe0b6;--gold:#c8963e;--lotus:#e98c8a;--paper:#e9d9b4;--mx:0;--my:0;--age:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='700'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .013' numOctaves='5' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .33 0 0 0 0 .12 1.7 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='560' height='700' filter='url(%23a)' opacity='.55'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:"Gowun Batang",serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--moon);outline-offset:5px}
+
+/* 풍경 */
+#world{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#0a1c27 0,#12363f 38%,#3d6f6c 62%,#0f343b 72%,#081c23 100%);transform:scale(1.18);transition:transform 4.2s cubic-bezier(.16,.7,.2,1)}
+.open #world{transform:none}
+.layer{position:absolute;inset:-3%;will-change:transform;transform:translate3d(calc(var(--mx)*var(--d)*1px),calc(var(--my)*var(--d)*.45px),0)}
+.layer>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:transform 3.6s cubic-bezier(.16,.7,.2,1)}
+.rise>svg{transform:translateY(var(--from))}
+.open .rise>svg{transform:none}
+.mist{position:absolute;left:-30%;width:160%;height:20%;background:radial-gradient(closest-side,rgba(205,219,196,.5),transparent) 0 0/50% 100%,radial-gradient(closest-side,rgba(205,219,196,.32),transparent) 40% 0/38% 90%;animation:drift 46s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
+.wave{animation:sway 7s ease-in-out infinite alternate}
+.wave:nth-child(2n){animation-duration:9s;animation-direction:alternate-reverse}
+@keyframes sway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.fall{stroke-dasharray:46 20 90 14;animation:fall 2.6s linear infinite}
+@keyframes fall{to{stroke-dashoffset:-170}}
+.bed{transform-origin:50% 100%;animation:bed 8s ease-in-out infinite alternate}
+@keyframes bed{from{rotate:-.7deg}to{rotate:.8deg}}
+#petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 산의 눈 */
+#eye{cursor:pointer}
+#eye .lid{transition:transform .5s cubic-bezier(.6,0,.2,1);transform:scaleY(.04)}
+#eye.awake .lid{transform:none}
+
+/* 제목 */
+#title{position:absolute;left:50%;top:33.4%;transform:translate(-50%,-50%);writing-mode:vertical-rl;font:400 calc(var(--r)*.46)/1 "Song Myung",serif;color:#13242a;opacity:0;transition:opacity 1.6s 1.7s;white-space:nowrap}
+br.m{display:none}
+#lead{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;font-size:clamp(16px,2.1vh,21px);line-height:1.9;color:#f3e8cc;text-shadow:0 0 14px #06161c,0 0 4px #06161c;opacity:0;transition:opacity 1.6s 2.5s;word-break:keep-all}
+.open #title,.open #lead,.open #again{opacity:1}
+#lead::before{content:'';position:absolute;inset:-60% -22%;z-index:-1;background:radial-gradient(closest-side,rgba(7,30,38,.72),transparent)}
+#again{position:absolute;right:20px;top:16px;padding:10px;font-size:15px;opacity:0;transition:opacity 1s 3s;color:#d9cfae}
+#again:hover{color:#fff}
+
+/* 문 */
+#gate{position:fixed;inset:0;perspective:1500px;perspective-origin:50% 45%;transition:visibility 0s 2.8s}
+.leaf{position:absolute;top:0;bottom:0;width:50.05%;transition:transform 2.7s cubic-bezier(.55,.02,.2,1);backface-visibility:hidden;will-change:transform}
+.leaf svg{display:block;width:100%;height:100%}
+#L{left:0;transform-origin:0 50%}#R{right:0;transform-origin:100% 50%}
+.open #L{transform:rotateY(97deg)}.open #R{transform:rotateY(-97deg)}
+.open #gate{visibility:hidden;pointer-events:none}
+.open .leaf{transition-delay:.45s}
+.shade{animation:prowl 19s ease-in-out infinite}
+@keyframes prowl{0%,12%{transform:translateX(-60%)}48%,60%{transform:translateX(var(--stop))}100%{transform:translateX(130%)}}
+.flick{animation:flick 5s infinite}
+@keyframes flick{0%,100%{opacity:1}43%{opacity:.93}46%{opacity:.8}49%{opacity:.97}72%{opacity:.88}}
+#seal{position:absolute;left:50%;top:49%;width:clamp(92px,13vh,128px);translate:-50% -50%;rotate:-2.5deg;filter:drop-shadow(0 7px 6px rgba(20,8,0,.55));transition:transform 1.5s cubic-bezier(.4,-.25,.7,1),opacity .5s .9s;transform-origin:50% 0}
+#seal svg{display:block;width:100%}
+#seal:hover{transform:rotateX(-14deg) scale(1.03)}
+.open #seal{transform:translate(46px,70vh) rotate(38deg) rotateX(200deg);opacity:0}
+#hint{position:absolute;left:50%;top:85.5%;transform:translateX(-50%);white-space:nowrap;padding:7px 16px;background:#1d110a;color:#f0dfb8;font-size:16px;transition:opacity .3s;pointer-events:none}
+.open #hint{opacity:0}
+@media (max-aspect-ratio:3/4){#lead{bottom:23%}br.m{display:inline}}
+/* 사원 명부 */
+#open{display:block;margin:14px auto 0;padding:10px 26px;color:#1b130b;background:var(--moon);font-size:18px;text-shadow:none;transition:background .2s,transform .2s}
+#open:hover{background:#fff3cf;transform:translateY(-2px)}
+#book{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden;transition:visibility 0s .6s;color:#2a1c12}
+#book::before{content:'';position:absolute;inset:0;background:rgba(4,17,23,.74);opacity:0;transition:opacity .6s}
+.read #book{visibility:visible;transition-delay:0s}.read #book::before{opacity:1}
+#tabs,#stage,#nav{position:relative;opacity:0;transform:translateY(60px);transition:opacity .45s,transform .8s cubic-bezier(.16,.8,.2,1)}
+.read #tabs,.read #stage,.read #nav{opacity:1;transform:none}
+.read #stage{transition-delay:.1s}
+#tabs{display:flex;gap:6px;z-index:0;margin-bottom:-6px}
+#tabs button{display:flex;align-items:center;gap:7px;padding:8px 16px 22px;font-size:17px;background:#b99f70;color:#2a1c12;transition:padding .25s,margin .25s,background .25s;margin-top:8px}
+#tabs button:hover{background:#d3ba88}
+#tabs button[aria-pressed=true]{background:#efe0bb;padding-top:14px;margin-top:2px}
+#tabs svg{width:20px;height:20px}
+#stage{z-index:1;zoom:var(--s)}
+.spread{position:relative;width:1120px;height:700px;perspective:2600px;filter:drop-shadow(0 26px 26px rgba(0,0,0,.5))}
+.spread::before{content:'';position:absolute;inset:-11px -15px;background:#1d3438;border:2px solid #0b1b1e;box-shadow:inset 0 0 0 5px #1d3438,inset 0 0 0 6px #b58a3f}
+.page{position:absolute;top:0;width:560px;height:700px;overflow:hidden;background-color:#e9d8b1;background-image:var(--age),linear-gradient(90deg,var(--g))}
+.page.l{left:0;--g:#dcc795,#ecdcb7 12%,#ead9b2 80%,#b79c69}
+.page.r{left:560px;--g:#b79c69,#ead9b2 20%,#ecdcb7 88%,#dcc795}
+.page>svg.deco{position:absolute;inset:0;width:560px;height:700px;pointer-events:none}
+.leafturn{position:absolute;top:0;width:560px;height:700px;transform-style:preserve-3d;z-index:4}
+.leafturn>.page{left:0;backface-visibility:hidden}.leafturn>.page:last-child{transform:rotateY(180deg)}
+.leafturn>.page::after{content:'';position:absolute;inset:0;background:#2a1606;opacity:0;animation:dim .95s ease-in-out}
+@keyframes dim{50%{opacity:.34}}
+.pic{position:absolute;left:58px;top:54px;width:444px;height:452px;overflow:hidden;background:#cdb886}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.old{position:absolute;left:62px;right:62px;top:526px}
+.old small{font-size:15px;color:#6b4d2b;display:block;margin-bottom:3px}
+.old .was{position:relative;display:inline;font-size:20px;line-height:1.5;color:#4d3823;background:linear-gradient(#b3261e,#b3261e) 0 56%/0 2.5px no-repeat;transition:background-size .7s .35s}
+.on .old .was.x{background-size:100% 2.5px}
+.old .now{word-break:keep-all;text-wrap:balance;font-family:"Nanum Pen Script",cursive;font-size:33px;line-height:1.05;color:#b3261e;margin-top:6px;opacity:0;rotate:-1.6deg;transform-origin:0 50%;transition:opacity .5s .95s}
+.none .old .now{padding-right:66px}
+.on .old .now{opacity:1}
+.txt{position:absolute;left:66px;right:60px;top:62px;bottom:52px;display:flex;flex-direction:column}
+.fac{display:flex;align-items:center;gap:9px;font-size:18px;color:var(--fc)}.fac svg{width:26px;height:26px}
+.txt h2{font:400 66px/1.15 "Song Myung",serif;margin:10px 0 4px;color:#22150c}
+.role{font-size:18px;color:#5f452b}
+.rule{flex:none;display:block;width:100%;height:12px;margin:17px 0 19px}
+.role.body{margin-top:5px;color:var(--fc)}
+.txt .bio{font-size:20.5px;line-height:1.82;word-break:keep-all}
+.txt blockquote{margin-top:20px;font:400 25px/1.55 "Song Myung",serif;color:var(--fc);word-break:keep-all}
+.mates{display:flex;gap:10px;margin-top:auto}
+.face{padding:0;text-align:center;font-size:16px;color:#3a2818}
+.face i{display:block;width:78px;height:78px;overflow:hidden;border:2px solid #6d5535;margin-bottom:4px;transition:border-color .2s,transform .2s}
+.face img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.15)}
+.face:hover i{transform:translateY(-3px);border-color:var(--fc)}.face[aria-current] i{border-color:var(--fc);box-shadow:0 0 0 2px var(--fc)}
+.list .txt{justify-content:space-evenly;top:46px;bottom:46px}.grp .fac{font:400 30px/1 "Song Myung",serif}.grp .fac svg{width:34px;height:34px}
+.grp p{font-size:17px;margin:7px 0 13px;color:#5f452b}.grp div.row{display:flex;gap:12px}.grp .face i{width:124px;height:124px}.r .grp+.grp .face i{width:100px;height:100px}.grp .face{font-size:18px}.l .grp .face i{width:104px;height:104px}.l .grp p{margin:5px 0 9px}
+.l.list .txt{top:64px;bottom:38px}.grp.ceo{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-content:center}.grp.ceo .row{grid-area:1/1/3/2}.grp.ceo h3{align-self:end}.grp.ceo p{margin:7px 0 30px}
+.acting{margin-top:auto;font-size:17px;color:#5f452b}.acting+.mates{margin-top:8px}
+#nav{display:flex;align-items:center;gap:10px;margin-top:20px;color:#efe0b6;font-size:17px}
+#nav button{padding:9px 16px}#nav button:hover{color:#fff}#nav button:disabled{opacity:.3;cursor:default}
+#nav output{min-width:64px;text-align:center}
+#shut{position:absolute;right:20px;top:16px;padding:10px;font-size:16px;color:#efe0b6;opacity:0;transition:opacity .4s}.read #shut{opacity:1}
+.read #again,.read #lead{visibility:hidden}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+#book{justify-content:flex-start;padding-top:54px}
+#tabs{gap:3px;width:100%;padding:0 8px}#tabs button{flex:1;justify-content:center;padding:8px 0 13px;font-size:15px;gap:4px}#tabs svg{display:none}
+#stage{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;touch-action:pan-y}
+.spread{width:560px;height:auto;filter:none}.spread::before{display:none}
+.page{position:relative;left:0!important}.page.r{height:auto;min-height:760px;--g:#dcc795,#ecdcb7 12%,#ecdcb7 88%,#dcc795}.page.l{--g:#dcc795,#ecdcb7 12%,#ecdcb7 88%,#dcc795}
+.page.r>svg.deco{height:100%}
+.txt{position:relative;left:0;right:0;top:0;bottom:0;padding:50px 62px 70px;min-height:760px}
+.page.l>.txt{min-height:0;padding-bottom:0}
+.list .txt{gap:44px}.grp .face i{width:100px!important;height:100px!important}.page.l.list,.page.r.list{height:auto;min-height:0}.page.list>.txt{top:0;bottom:0;min-height:0;padding:86px 62px 80px}.page.l.list>svg.deco{height:100%}
+.old small{font-size:21px}.old .was{font-size:27px}.old .now{font-size:36px;line-height:.98;margin-top:1px}.old small{margin:0}.old{top:513px}
+.fac{font-size:25px}.role{font-size:24px}.txt .bio{font-size:28px;line-height:1.7}.txt blockquote{font-size:34px;line-height:1.45}
+.mates{padding-top:36px;gap:14px}.acting{padding-top:36px;font-size:24px}.acting+.mates{padding-top:0}.page.r.ceo>.txt{padding-bottom:128px}.mates .face i{width:98px;height:98px}.face{font-size:23px}.grp p{font-size:24px}.grp .face{font-size:24px}.grp .fac{font-size:38px}.grp .face i{width:100px;height:100px}.grp div.row{gap:9px}
+.old+*{}#nav{margin:0;padding:6px 0 max(8px,env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}#world,.layer>svg,.leaf,#seal{transition:none!important}.open .leaf{transform:none}#gate{transition:opacity .8s,visibility 0s .8s}.open #gate{opacity:0}.shade{transform:translateX(var(--stop))}}
+</style>
+</head>
+<body>
+<main id="world">
+  <div class="layer" style="--d:-4" id="sky"></div>
+  <div class="layer rise" style="--d:-9;--from:9%" id="far"></div>
+  <div class="mist" style="top:53%"></div>
+  <div class="layer" style="--d:-11" id="water"></div>
+  <h1 id="title">귀신회사</h1>
+  <div class="layer rise" style="--d:-18;--from:18%" id="mid"></div>
+  <div class="mist" style="top:67%;animation-duration:34s;animation-direction:alternate-reverse"></div>
+  <div class="layer rise" style="--d:-30;--from:30%" id="near"></div>
+  <div class="mist" style="top:80%;animation-duration:29s;opacity:.6"></div>
+  <div class="layer rise" style="--d:-48;--from:44%" id="lotus"></div>
+  <canvas id="petals" aria-hidden="true"></canvas>
+  <p id="lead">퇴마 실적 0건, 채용 실적 47명.<br>어서 오세요, <br class="m">사람은 좀 드뭅니다.
+    <button id="open">사원 명부 펼치기</button></p>
+  <button id="again">문 닫기</button>
+</main>
+<div id="gate">
+  <div class="leaf" id="L"></div><div class="leaf" id="R"></div>
+  <button id="seal" aria-label="부적을 떼고 문 열기"></button>
+  <p id="hint">부적을 떼면 출근 처리됩니다</p>
+</div>
+<section id="book" aria-label="귀신회사 사원 명부" inert>
+  <div id="tabs"></div>
+  <div id="stage"><div class="spread" tabindex="-1" style="outline:0" aria-live="polite"></div></div>
+  <div id="nav"><button id="prev">이전 장</button><output id="num"></output><button id="next">다음 장</button></div>
+  <button id="shut">명부 덮기</button>
+</section>
+<div class="grain"></div>
+
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement, body=document.body;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const H=900; let W=1600, R, uid=0;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rr=(a,b)=>a+(b-a)*R(), f=n=>n.toFixed(1), lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const svg=(w,h,s,x='')=>`<svg viewBox="0 0 ${f(w)} ${f(h)}" preserveAspectRatio="none" aria-hidden="true" ${x}>${s}</svg>`;
+const line=p=>'M'+p.map(q=>f(q[0])+' '+f(q[1])).join('L');
+// 붓처럼 굵기가 변하는 선
+function brush(p,w){const a=[],b=[];p.forEach((q,i)=>{const o=p[Math.max(0,i-1)],n=p[Math.min(p.length-1,i+1)],dx=n[0]-o[0],dy=n[1]-o[1],l=Math.hypot(dx,dy)||1,k=w(i/(p.length-1))/2;a.push([q[0]-dy/l*k,q[1]+dx/l*k]);b.unshift([q[0]+dy/l*k,q[1]-dx/l*k])});return line(a.concat(b))+'Z'}
+const wob=()=>{const a=rr(0,6),b=rr(0,6),c=rr(5,9),d=rr(14,21);return t=>Math.sin(a+t*c)*.65+Math.sin(b+t*d)*.35};
+
+const prof=t=>{t=Math.min(1,Math.abs(t));return .5*t**1.8+.5*(1-Math.sqrt(1-t*t))};
+function peak({cx,top,w,base,cols,gold,veins}){
+  const h=base-top,id='p'+uid++,no=wob(),lean=rr(-.14,.14);
+  const edge=[];for(let i=0;i<=70;i++){const t=i/35-1;edge.push([cx+t*w+lean*w*(1-t*t)+no(t)*w*.022,top+h*prof(t)+no(t*2.3)*h*.012])}
+  const at=(u,s,n)=>{const r=u*(.3+.7*s),p=prof(r);return[cx+r*w+lean*w*(1-r*r)+n(s)*w*.035*Math.min(1,s*3),top+h*(p+(1-p)*s**.92)]};
+  const us=[];for(let i=0;i<=veins;i++)us.push({u:clamp((i/veins*2-1)*.97+rr(-.05,.05),-1,1),n:wob(),e:rr(.38,.9)});
+  const run=(v,e)=>{const o=[];for(let i=0;i<=22;i++)o.push(at(v.u,i/22*e,v.n));return o};
+  let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cols[0]}"/><stop offset=".45" stop-color="${cols[1]}"/><stop offset=".8" stop-color="${cols[2]}"/><stop offset="1" stop-color="${cols[2]}" stop-opacity="0"/></linearGradient><linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cols[3]}"/><stop offset=".72" stop-color="${cols[3]}" stop-opacity="0"/></linearGradient><linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cols[4]}" stop-opacity=".1"/><stop offset=".4" stop-color="${cols[4]}"/><stop offset=".85" stop-color="${cols[4]}" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${line(edge)}Z"/></clipPath></defs>`;
+  s+=`<path d="${line(edge)}Z" fill="url(#${id})"/><g clip-path="url(#${id}c)">`;
+  for(let i=0;i<veins;i++){const a=run(us[i],1),b=run(us[i+1],1).reverse();s+=`<path d="${line(a.concat(b))}Z" fill="url(#${id}${i%2?'l':'d'})" opacity="${f(rr(.3,.95))}"/>`}
+  us.slice(1,-1).forEach(v=>{const p=run(v,v.e);s+=`<path d="${brush(p,t=>gold*(1-t)**.7*(1+.3*Math.sin(t*17+v.e*9)))}" fill="var(--gold)"/>`;
+    if(R()>.45){const m=rr(.2,.45),q=[],sgn=R()>.5?1:-1,st=at(v.u,m,v.n);for(let i=0;i<=10;i++){const t=i/10;q.push([st[0]+sgn*w*.085*Math.sin(t*1.5),st[1]+h*.15*t])}s+=`<path d="${brush(q,t=>gold*.7*(1-t))}" fill="var(--gold)" opacity=".8"/>`}});
+  s+='</g>';
+  s+=`<path d="${brush(edge.slice(6,65),t=>gold*1.35*Math.sin(Math.PI*t)**.5*(1+.22*Math.sin(t*41)))}" fill="var(--gold)"/>`;
+  return s;
+}
+function pine(x,y,s){let o='';const tr=[[x,y],[x+s*.12,y-s*.4],[x-s*.08,y-s*.72],[x+s*.06,y-s]];o+=`<path d="${brush(tr,t=>s*.12*(1-t*.7))}" fill="#3a1f1a"/>`;[[0,-1.02,.5],[-.3,-.75,.42],[.34,-.62,.44],[-.1,-.5,.3]].forEach(([a,b,r])=>{const cx=x+a*s,cy=y+b*s;o+=`<path d="M${f(cx-r*s)} ${f(cy)}q${f(r*s*.25)} ${f(-r*s*.55)} ${f(r*s*.6)} ${f(-r*s*.42)}q${f(r*s*.4)} ${f(-r*s*.4)} ${f(r*s*.8)} 0q${f(r*s*.5)} ${f(-r*s*.05)} ${f(r*s*.6)} ${f(r*s*.42)}z" fill="#0b2d2e" stroke="var(--gold)" stroke-width="${f(s*.022)}"/>`});return o}
+
+function leaf(x,y,s,q,rot=0){ // 연잎
+  const e=[],n=wob();for(let i=0;i<=60;i++){const a=.12+i/60*(Math.PI*2-.24);e.push([Math.cos(a)*s*(1+n(i/60)*.05),Math.sin(a)*s*q*(1+n(i/60)*.05)])}
+  const id='f'+uid++;let o=`<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})"><defs><radialGradient id="${id}"><stop offset="0" stop-color="#8fb58f"/><stop offset=".45" stop-color="#2f7467"/><stop offset="1" stop-color="#0d3b40"/></radialGradient></defs><path d="M0 0L${line(e).slice(1)}Z" fill="url(#${id})"/>`;
+  for(let i=1;i<14;i++){const a=.12+i/14*(Math.PI*2-.24),p=[];for(let j=0;j<=8;j++){const t=j/8*.92;p.push([Math.cos(a+Math.sin(t*3)*.05)*s*t,Math.sin(a+Math.sin(t*3)*.05)*s*q*t])}o+=`<path d="${brush(p,t=>s*.018*(1-t*.8))}" fill="var(--gold)" opacity=".8"/>`}
+  return o+`<path d="${brush(e,t=>s*.022*(1+.4*Math.sin(t*30)))}" fill="var(--gold)"/></g>`}
+function flower(x,y,s,rot=0){ // 연꽃
+  const id='g'+uid++;let o=`<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9606d"/><stop offset=".4" stop-color="#f0a7a0"/><stop offset="1" stop-color="#fbe9d6"/></linearGradient></defs>`;
+  const pet=(a,l,w)=>{let v='';for(let k=-1;k<=1;k++)v+=`<path d="M0 ${f(-l*.12)}Q${f(k*w*.75)} ${f(-l*.5)} ${f(k*w*.12)} ${f(-l*.86)}" fill="none" stroke="#c4505f" stroke-width="${f(s*.01)}" opacity=".55"/>`;return`<g transform="rotate(${a})"><path d="M0 0C${f(-w*1.25)} ${f(-l*.32)} ${f(-w)} ${f(-l*.78)} 0 ${f(-l)}C${f(w)} ${f(-l*.78)} ${f(w*1.25)} ${f(-l*.32)} 0 0Z" fill="url(#${id})" stroke="#a63f50" stroke-width="${f(s*.016)}"/>${v}</g>`};
+  [[-78,.86],[78,.86],[-56,.98],[56,.98],[-34,1.05],[34,1.05],[-14,1.1],[14,1.1]].forEach(([a,l])=>o+=pet(a,l*s,s*.27));
+  o+=`<ellipse cx="0" cy="${f(-s*.3)}" rx="${f(s*.2)}" ry="${f(s*.13)}" fill="#e2b04f"/>`;
+  [[-62,.66],[62,.66],[-36,.72],[36,.72],[0,.74]].forEach(([a,l])=>o+=pet(a,l*s,s*.24));
+  return o+'</g>'}
+const stem=(x1,y1,x2,y2,w)=>{const p=[];for(let i=0;i<=16;i++){const t=i/16;p.push([lerp(x1,x2,t)+Math.sin(t*Math.PI)*(x2-x1)*.35,lerp(y1,y2,t)])}return`<path d="${brush(p,()=>w)}" fill="#1f5a50"/>`};
+
+function scene(){
+  uid=0;R=rng(77);W=Math.max(400,H*innerWidth/innerHeight);const c=W/2,k=clamp(W/1500,.5,1),mr=Math.min(205,W*.36);
+  root.style.setProperty('--r',mr/H*innerHeight+'px');
+  const put=(id,s)=>$(id).innerHTML=svg(W,H,s);
+  // 하늘과 달
+  let s=`<defs><radialGradient id="ha"><stop offset=".3" stop-color="#e9dca9" stop-opacity=".55"/><stop offset="1" stop-color="#7fb0a0" stop-opacity="0"/></radialGradient><filter id="wash" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".011 .016" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 .62 0 0 0 0 .5 0 0 0 0 .27 1.9 0 0 0 -.82"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><circle cx="${c}" cy="300" r="${mr*2.1}" fill="url(#ha)"/><circle cx="${c}" cy="300" r="${mr}" fill="var(--moon)"/><circle cx="${c}" cy="300" r="${mr}" filter="url(#wash)" opacity=".6"/>`;
+  for(let i=0;i<W/26;i++){const x=rr(0,W),y=rr(0,330);if(Math.hypot(x-c,y-300)>mr*1.25)s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr(.6,1.8))}" fill="#e9dcae" opacity="${f(rr(.3,.9))}"/>`}
+  for(let i=0;i<5;i++){const x=c+(i-2)*W*.24+rr(-40,40),y=rr(70,240)+(i==2?-20:0),w=rr(110,190)*k;if(Math.abs(x-c)<mr)continue; // 구름
+    for(let j=0;j<3;j++)s+=`<path d="M${f(x-w+j*28*k)} ${f(y+j*15*k)}h${f(w*1.5-j*34*k)}q${f(34*k)} ${f(-2*k)} ${f(30*k)} ${f(-20*k)}q${f(-8*k)} ${f(-16*k)} ${f(-24*k)} ${f(-5*k)}" fill="none" stroke="var(--gold)" stroke-width="${f(2.4*k)}" stroke-linecap="round" opacity="${.75-j*.18}"/>`}
+  put('#sky',s);
+  // 먼 산
+  s='';const nf=Math.max(5,Math.round(W/150));const fs=[];for(let i=0;i<=nf;i++)fs.push(i);fs.sort((a,b)=>Math.abs(b-nf/2)-Math.abs(a-nf/2));
+  fs.forEach(i=>{const x=W*i/nf+rr(-24,24)*k,d=Math.min(1,Math.abs(x-c)/(W*.42));s+=peak({cx:x,top:505-160*d+rr(-32,32),w:rr(95,150)*lerp(.75,1,k),base:690,cols:['#3f7f7a','#79a595','#c3cdb0','#245a60','#d8dcc0'],gold:2.4,veins:9})});
+  put('#far',s);
+  // 강
+  s=`<defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fbfa9" stop-opacity="0"/><stop offset=".13" stop-color="#5f9a92"/><stop offset=".5" stop-color="#1c5a62"/><stop offset="1" stop-color="#0a2831"/></linearGradient></defs><rect x="-60" y="602" width="${W+120}" height="340" fill="url(#wt)"/>`;
+  for(let r=0;r<13;r++){const y=640+r*r*1.75+r*5,z=.35+r*.095;let g='';
+    for(let x=-60;x<W+60;x+=rr(90,190)*z){const l=rr(36,100)*z,a=7*z;g+=`<path d="${brush([[x,y],[x+l*.25,y-a*.8],[x+l*.5,y-a],[x+l*.75,y-a*.5],[x+l,y+a*.35]],t=>3*z*Math.sin(Math.PI*clamp(t,.03,.97)))}" fill="${R()>.35?'#a9cdbb':'var(--gold)'}" opacity="${f(rr(.25,.75))}"/>`}
+    if(r<8){const m=mr*(1-.03*r)*rr(.35,.8);g+=`<path d="${brush([[c-m+rr(-16,16),y+4],[c-m*.3,y+2],[c+m*.3,y+5],[c+m+rr(-16,16),y+3]],t=>(4+r*.75)*Math.sin(Math.PI*clamp(t,.02,.98)))}" fill="var(--moon)" opacity="${f(.95-r*.1)}"/>`}
+    s+=`<g class="wave" style="animation-delay:${-r*.8}s">${g}</g>`}
+  put('#water',s);
+  // 가운데 산과 폭포
+  s='';const mc=['#14494f','#2f7a74','#9dbca2','#0c343d','#74ab98'];
+  const M=[[-.47,250,210],[.49,270,215],[-.31,370,150],[.33,345,160]];
+  M.forEach(([p,t,w],i)=>{const x=c+p*W;s+=peak({cx:x,top:t,w:w*k,base:770,cols:mc,gold:3.6*lerp(.7,1,k),veins:11})});
+  {const z=lerp(.55,1,k),fx=c-.295*W,p=Array.from({length:25},(_,i)=>{const q=i/24;return[fx+(Math.sin(q*5.5)*6-q*16)*z,446+q*262]}),sh=d=>line(p.map(q=>[q[0]+d*z,q[1]]));s+=`<path d="${brush(p,t=>z*(13+30*t))}" fill="url(#fg)"/><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f3de"/><stop offset=".75" stop-color="#d3e3d0" stop-opacity=".85"/><stop offset="1" stop-color="#d3e3d0" stop-opacity="0"/></linearGradient></defs>`;[-5,0,6].forEach((d,n)=>s+=`<path class="fall" style="animation-delay:${-n*.9}s" d="${sh(d)}" fill="none" stroke="${n==1?'#fff':'#5f9d97'}" stroke-width="${f(2.2*z)}" opacity=".8"/>`)}
+  s+=pine(c-.31*W,382,58*k)+pine(c+.36*W,372,50*k)+pine(c+.455*W,300,46*k);
+  const es=lerp(.5,1.05,k);
+  s+=`<g id="eye" transform="translate(${f(c+W*.325)} 492) scale(${es}) rotate(-8)"><defs><clipPath id="ec"><path d="M-46 4Q-10 -36 46 -6Q14 30 -46 4Z"/></clipPath></defs><g class="lid"><path d="M-46 4Q-10 -36 46 -6Q14 30 -46 4Z" fill="#f0dfa9"/><g clip-path="url(#ec)"><g id="iris"><circle cy="-3" r="20" fill="#b8453f"/><circle cy="-3" r="20" fill="none" stroke="#5b1a1c" stroke-width="3"/><ellipse cy="-3" rx="4.5" ry="16" fill="#160c0c"/><circle cx="7" cy="-11" r="3.4" fill="#fff6dd"/></g></g></g><path d="${brush([[-58,8],[-30,-15],[0,-24],[28,-18],[54,-10]],t=>8*Math.sin(Math.PI*clamp(t,.04,.96)))}" fill="var(--gold)"/><path d="${brush([[-44,8],[-16,18],[14,16],[42,0]],t=>4*Math.sin(Math.PI*clamp(t,.04,.96)))}" fill="var(--gold)"/><rect x="-62" y="-44" width="124" height="84" fill="transparent"/></g>`;
+  put('#mid',s);
+  // 앞산 + 눈
+  s='';const nc=['#0c3440','#175660','#4f8c84','#061f29','#2f7f7c'];
+  [[-.6,120,300],[.62,165,300],[-.5,470,190],[.515,440,200]].forEach(([p,t,w])=>s+=peak({cx:c+p*W,top:t,w:w*k,base:890,cols:nc,gold:5*lerp(.7,1,k),veins:12}));
+  s+=pine(c+.495*W,452,74*k)+pine(c-.475*W,486,70*k);
+  put('#near',s);
+  // 연못 앞
+  const L=lerp(.48,1,k),bed=(o,d)=>{const X=v=>o+d*v*L;const Y=v=>H-(H-v)*L;let g='';
+    g+=leaf(X(330),Y(868),92*L,.27)+leaf(X(455),Y(905),74*L,.25);
+    g+=stem(X(250),Y(960),X(236),Y(712),7*L)+stem(X(120),Y(980),X(92),Y(640),9*L)+stem(X(352),Y(960),X(368),Y(800),6*L);
+    g+=leaf(X(92),Y(650),128*L,.5,d*-10)+flower(X(236),Y(722),78*L,d*7)+leaf(X(190),Y(838),124*L,.36,d*5)+flower(X(368),Y(812),50*L,d*14)+leaf(X(18),Y(850),158*L,.46,d*-7)+flower(X(66),Y(800),98*L,d*-9);
+    return g};
+  $('#lotus').innerHTML=svg(W,H,bed(0,1),'class="bed" style="transform-origin:0 100%"')+svg(W,H,bed(W,-1),'class="bed" style="transform-origin:100% 100%;animation-delay:-4s"');
+  eyeSetup();
+}
+
+function door(side){
+  const w=innerWidth/2,h=innerHeight,m=clamp(w*.075,16,44),b=h*.76,top=m*1.2,iw=w-m*2,ih=b-top,wood='#2a170e',lit=side=='L'?100:0,id='d'+side;
+  let s=`<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${side=='L'?w:0}" cy="${h*.5}" r="${Math.max(w,h*.62)}"><stop offset="0" stop-color="#f7dc9d"/><stop offset=".45" stop-color="#dba457"/><stop offset="1" stop-color="#6d3a1c"/></radialGradient><linearGradient id="${id}w" x1="0" x2="1"><stop offset="0" stop-color="#20110a"/><stop offset=".5" stop-color="#44271a"/><stop offset="1" stop-color="#25140c"/></linearGradient><clipPath id="${id}c"><rect x="${m}" y="${top}" width="${iw}" height="${ih}"/></clipPath><filter id="${id}b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f(h*.007)}"/></filter><filter id="${id}g"><feTurbulence type="fractalNoise" baseFrequency=".012 .2" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .05 0 0 0 0 .02 0 0 0 0 0 0 0 0 1.5 -.55"/><feComposite in2="SourceGraphic" operator="in"/></filter><filter id="${id}h"><feTurbulence type="fractalNoise" baseFrequency=".03 .05" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .22 0 0 0 0 .06 0 0 0 1.3 -.6"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>`;
+  s+=`<rect width="${w+1}" height="${h}" fill="url(#${id}w)"/><g clip-path="url(#${id}c)"><rect class="flick" x="${m}" y="${top}" width="${iw}" height="${ih}" fill="url(#${id})"/><rect x="${m}" y="${top}" width="${iw}" height="${ih}" filter="url(#${id}h)" opacity=".7"/>`;
+  if(side=='L'){const z=h*.0013,gx=f(w*.5-150*z),gy=f(b-430*z); // 한지에 비친 그림자
+    s+=`<g style="--stop:${f(0)}px" class="shade"><g transform="translate(${gx} ${gy}) scale(${f(z*100)/100})" filter="url(#${id}b)" fill="#2b0f08" opacity=".82"><ellipse cx="150" cy="170" rx="66" ry="76"/><path d="M88 152C80 120 80 88 90 58C112 72 130 88 140 108L160 108C170 88 188 72 210 58C220 88 220 120 212 152Z"/><path d="M86 160C78 214 84 262 104 300H196C216 262 222 214 214 160Z"/><path d="M-6 470C-6 372 20 322 84 300C112 290 122 282 126 262H174C178 282 188 290 216 300C280 322 306 372 306 470Z"/></g></g>`}
+  s+='</g>';
+  const bw=Math.max(4,w*.0085),n=Math.max(5,Math.round(iw/ (h*.062)));let bars='';
+  for(let i=1;i<n;i++)bars+=`<rect x="${f(m+iw*i/n-bw/2)}" y="${top}" width="${f(bw)}" height="${ih}"/>`;
+  const gap=iw/n;[[0,4],[.5,5],[1,4]].forEach(([p,c])=>{const span=(c-1)*gap*.62,y0=p==0?top+gap*.62:p==1?b-gap*.62-span:top+ih/2-span/2;for(let i=0;i<c;i++)bars+=`<rect x="${m}" y="${f(y0+i*gap*.62-bw/2)}" width="${iw}" height="${f(bw)}"/>`});
+  s+=`<g fill="#1a0d07" transform="translate(${bw*.45} ${bw*.45})" opacity=".45">${bars}</g><g fill="${wood}">${bars}</g>`;
+  s+=`<rect x="${m}" y="${top}" width="${iw}" height="${ih}" fill="none" stroke="#120804" stroke-width="${f(bw*.8)}"/>`;
+  const py=b+m*.8,ph=h-py-m*.9;s+=`<rect x="${m}" y="${f(py)}" width="${iw}" height="${f(ph)}" fill="#351d12" stroke="#120804" stroke-width="3"/><rect x="${m+10}" y="${f(py+10)}" width="${iw-20}" height="${f(ph-20)}" fill="none" stroke="#6d4425" stroke-width="1.5" opacity=".7"/>`;
+  s+=`<rect width="${w+1}" height="${h}" filter="url(#${id}g)" opacity=".5" style="clip-path:polygon(evenodd,0 0,${w+1}px 0,${w+1}px ${h}px,0 ${h}px,0 0,${m}px ${top}px,${m}px ${b}px,${m+iw}px ${b}px,${m+iw}px ${top}px,${m}px ${top}px)"/>`;
+  const hx=side=='L'?w-m*.5:m*.5,hr=Math.min(clamp(h*.021,13,22),m*.62),hy=h*.7;
+  s+=`<circle cx="${hx}" cy="${hy}" r="${hr*.62}" fill="#b98a3a" stroke="#4d300f" stroke-width="2"/><circle cx="${hx}" cy="${hy+hr*1.1}" r="${hr}" fill="none" stroke="#4d300f" stroke-width="${hr*.36}"/><circle cx="${hx}" cy="${hy+hr*1.1}" r="${hr}" fill="none" stroke="#cf9f4b" stroke-width="${hr*.2}"/><rect x="${side=='L'?w-1.5:0}" width="1.5" height="${h}" fill="#000"/>`;
+  $('#'+side).innerHTML=svg(w,h,s);
+}
+// 부적 (글자 아닌 새로 만든 무늬)
+$('#seal').innerHTML=`<svg viewBox="0 0 120 262" aria-hidden="true"><defs><filter id="rough"><feTurbulence baseFrequency=".05" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs><path d="M3 2L117 4L116 258L88 256L60 260L31 255L4 259Z" fill="#dda93f"/><path d="M3 2L117 4L116 60L4 40Z" fill="#f0c767" opacity=".4"/><g filter="url(#rough)" fill="none" stroke="#a3201c" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 12H109V249H11Z" stroke-width="2.4"/><circle cx="60" cy="34" r="8"/><circle cx="33" cy="42" r="4.5"/><circle cx="87" cy="42" r="4.5"/><path d="M38 41L52 36M68 36L82 41" stroke-width="3"/><path d="M24 68H96M60 50V84M30 68V96H90V68"/><path d="M25 125Q60 98 95 125Q60 150 25 125Z"/><circle cx="60" cy="125" r="7.5" fill="#a3201c"/><path d="M60 150V226M60 162C20 158 22 184 58 180C98 178 98 206 60 203C26 202 24 226 44 232M60 226C70 240 88 232 88 220"/></g></svg>`;
+
+// 눈: 가끔 깜빡이고 커서를 따라봄
+let blinkT;
+function eyeSetup(){clearTimeout(blinkT);if(body.classList.contains('open'))wake(1500);$('#eye').onclick=()=>{$('#eye').classList.remove('awake');wake(1600)}}
+function wake(ms){clearTimeout(blinkT);blinkT=setTimeout(()=>{const e=$('#eye');if(!e)return;e.classList.add('awake');blinkT=setTimeout(()=>{e.classList.remove('awake');wake(Math.random()<.4?2600:240)},3200+Math.random()*4200)},ms)}
+
+// 흩날리는 연꽃잎
+const cv=$('#petals'),cx=cv.getContext('2d');let ps=[],sprites=[];
+function mkSprites(){sprites=[['#d9606d','#fbe3d2'],['#ec9d98','#fff1df'],['#c95468','#f3b5a8']].map(([a,b])=>{const q=document.createElement('canvas');q.width=q.height=96;const g=q.getContext('2d'),gr=g.createLinearGradient(0,6,0,90);gr.addColorStop(0,a);gr.addColorStop(.75,b);g.fillStyle=gr;g.beginPath();g.moveTo(48,90);g.bezierCurveTo(8,64,18,24,48,6);g.bezierCurveTo(78,24,88,64,48,90);g.fill();g.strokeStyle='rgba(160,50,70,.45)';g.lineWidth=1.5;[-13,0,13].forEach(k=>{g.beginPath();g.moveTo(48,84);g.quadraticCurveTo(48+k*1.7,50,48+k*.3,18);g.stroke()});return q})}
+const spawn=any=>{const z=Math.random()**1.6;return{x:Math.random()*innerWidth*1.2-innerWidth*.35,y:any?Math.random()*innerHeight:-50,z,s:13+z*36,a:Math.random()*6.3,b:Math.random()*6.3,va:(Math.random()-.5)*.02,vb:.012+Math.random()*.022,vy:.35+z*1.1,k:Math.random()*3|0}};
+function fit(){const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);ps=Array.from({length:clamp(innerWidth/34|0,14,42)},()=>spawn(true));ps._d=d}
+let tx=0,ty=0,px=0,py=0,last=0;
+function tick(t){const dt=Math.min(3,(t-last)/16.7||1);last=t;
+  px+=(tx-px)*.045*dt;py+=(ty-py)*.045*dt;root.style.setProperty('--mx',px.toFixed(3));root.style.setProperty('--my',py.toFixed(3));
+  const ir=$('#iris');if(ir)ir.setAttribute('transform',`translate(${f(-6+px*17)} ${f(py*7)})`);
+  if(body.classList.contains('open')){const d=ps._d,gust=1+.8*Math.sin(t/3900)+.4*Math.sin(t/1700);cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
+    ps.forEach((p,i)=>{p.x+=(.5+p.z*1.3)*gust*dt;p.y+=p.vy*(.75+.45*Math.sin(p.b))*dt;p.a+=p.va*dt;p.b+=p.vb*dt;if(p.y>innerHeight+50||p.x>innerWidth+60)ps[i]=p=spawn(false);
+      cx.setTransform(d,0,0,d,p.x*d,p.y*d);cx.rotate(p.a+Math.sin(p.b)*.6);cx.scale(1,.25+.75*Math.abs(Math.cos(p.b)));cx.globalAlpha=.6+p.z*.4;cx.drawImage(sprites[p.k],-p.s/2,-p.s/2,p.s,p.s)})}
+  requestAnimationFrame(tick)}
+addEventListener('pointermove',e=>{if(calm)return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1});
+
+const openGate=()=>{if(body.classList.contains('open'))return;body.classList.add('open');wake(calm?0:4300)};
+const closeGate=()=>{body.classList.remove('open');clearTimeout(blinkT);$('#eye').classList.remove('awake');$('#seal').focus({preventScroll:true})};
+$('#gate').onclick=openGate;$('#again').onclick=closeGate;
+let rz,ow=0,oh=0;function build(){if(innerWidth==ow&&Math.abs(innerHeight-oh)<90)return;ow=innerWidth;oh=innerHeight;scene();door('L');door('R');fit()}
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(build,180)});
+/* ===== 사원 명부 ===== */
+const FC={ceo:{n:'대표',c:'#6b3370',m:'3년째 출장 중. 이번 주에는 꼭 온다고 한다.'},baekho:{n:'현장팀',c:'#7a4317',m:'귀신을 힘으로 쫓아낸다. 건물도 같이.'},baem:{n:'계약팀',c:'#245c48',m:'귀신과 근로계약을 맺는다. 부순 값도 청구한다.'},yeou:{n:'홍보팀',c:'#a5341f',m:'다 부순 현장도 미담으로 만든다.'},none:{n:'무소속',c:'#35566e',m:'매점 사장, 인턴, 저승 파견직, 감사관.'}};
+// was: 인사 기록 / now: 고쳐 적은 글 / x: 빨간 줄 긋기 / pos: 그림에서 얼굴이 있는 가로 위치
+const P=[
+{id:'taepyeong',f:'ceo',n:'나태평',role:'늘 지방 출장 중, 36세',was:'직원 47명, 모두 평범한 사람이다.',now:'이걸 쓴 본인만 그렇게 앎. 절대 말하지 말 것',x:1,body:'188cm, 80kg / 어깨 넓고 늘 힘 풀린 자세',bio:'창백한 직원은 비타민 부족, 벽을 통과하면 문이 고장 난 탓이라 믿는다. 밤 아홉 시면 잔다. 직원을 자르라는 말에만 웃음기가 사라진다.',q:'이번 주에는… 꼭 봅시다.',pos:50},
+{id:'taehyuk',f:'baekho',n:'문태혁',role:'현장팀장, 산군을 모시는 무당, 34세',was:'신중하며 매사에 침착하다.',now:'그가 지나간 곳은 이미 휑함',x:1,body:'189cm, 93kg / 어깨 넓은 근육질',bio:'복잡한 문제도 일단 힘으로 푼다. 잘못은 바로 인정하는데, 다음에도 똑같이 부순다. 모은 돈은 번번이 수리비로 나간다. 자기 사람은 끝까지 책임진다.',q:'살짝 잡았는데 부서지더라. 요즘 물건이 약해.',pos:42},
+{id:'jiho',f:'baekho',n:'이지호',role:'현장팀 신입, 문태혁의 제자, 26세',was:'개쫄보.',now:'쫄보여도 볼 건 봄',x:1,body:'162cm, 52kg / 아담한 체형',bio:'이 회사에서 유일하게 진짜 퇴마를 하고 싶어 한다. 무서워도 맡은 일을 남에게 떠넘기지 않는다. 스승을 존경하지만 저렇게 되고 싶지는 않다.',q:'무섭습니다. 그래도 제 일이니까 제가 갑니다.',pos:50},
+{id:'seokju',f:'baekho',n:'권석주',role:'현장팀 차장, 산군을 모시는 영물, 겉보기 40대',was:'팀장을 극진히 모신다.',now:'팀장이 아니라 돈을 극진히 모시는 편',x:1,body:'187cm, 91kg / 가슴 두껍고 곧은 자세',bio:'평생 산군을 모셨지만 팀장 자리는 인간인 문태혁에게 돌아갔다. 그래서 수리비 결재는 번번이 반려한다. 비겁한 짓은 윗사람이 해도 봐주지 않는다.',q:'자네, 이 영수증은 또 무엇인가.',pos:52},
+{id:'sagyeom',f:'baem',n:'윤사겸',role:'계약팀장, 회사에 눌러사는 업구렁이',was:'인심이 후하여 값을 따지지 않는다.',now:'하나하나 다 계산에 넣는다. 당신의 외모조차 포함',x:1,body:'185cm, 74kg / 팔다리가 긴 마른 체형',bio:'실적 0건인 회사가 안 망하는 까닭. 깃든 집의 살림은 무슨 수를 써서라도 지킨다. 화가 날수록 더 친절해진다. 한번 한 약속은 손해를 봐도 지킨다.',q:'근로계약서는 천천히 읽으세요. 문은 제가 잠가 뒀으니까요.',pos:50},
+{id:'giseop',f:'baem',n:'한기섭',role:'계약팀 자문, 민속학자, 37세',was:'자칭 요박사.',now:'나쁘게 말하면 자의식 과잉, 좋게 말하면 글쎄..',x:1,body:'178cm, 72kg / 보통 체격',bio:'귀신 앞에서 귀신을 설명하다가 본인에게 정정당한다. 틀리는 것보다 전문가로 보이지 않는 것을 더 못 견딘다. 지어내는 법은 없다. 정말 맞다고 믿는다.',q:'확실합니다. 방금 그건 예외였고요.',pos:42},
+{id:'ihyeon',f:'baem',n:'남이현',role:'계약팀, 탕비실의 물귀신, 겉보기 30대',was:'부탁하면 순순히 놓아준다.',now:'물귀신 작전의 원조. 진짜 물귀신임',x:1,body:'183cm, 69kg / 마르고 곧은 어깨',bio:'계약에 묶여 사옥의 물가를 멀리 벗어나지 못한다. 그래서 늘 탕비실에 있다. 목소리는 다정하고, 거절은 흥정의 시작쯤으로 여긴다.',q:'괜찮아, 천천히 와. 물은 안 마르니까.',pos:52},
+{id:'habin',f:'yeou',n:'유하빈',role:'홍보팀장, 여우 요괴, 나이 모름',was:'부산 토박이 여우라고 주장한다.',now:'거짓말쟁이, 사기꾼 등등을 다 붙여도 모자랄 판',x:1,body:'180cm, 68kg / 가늘고 날렵한 체형',bio:'회사를 전국에서 제일 유명하게 만들고 싶어 한다. 거짓말을 들켜도 태연하고, 나이도 고향도 물을 때마다 다르다. 목숨이 걸린 일로는 속이지 않는다.',q:'그 문 열지 마요. 이번엔 장난 아니에요.',pos:58},
+{id:'haesol',f:'yeou',n:'도해솔',role:'홍보팀 행사 담당, 도깨비, 겉보기 20대 초반',was:'밤마다 사람을 골려 울린다.',now:'진짜 울면 본인이 더 당황함. 도깨비 체면 어디 감',x:1,body:'168cm, 60kg / 탄탄한 체형',bio:'상대가 같이 웃어야 성공한 장난이라고 여긴다. 장난에는 속임수를 써도 정식 승부에서는 절대 쓰지 않는다. 지는 것은 싫지만 깨끗이 인정한다.',q:'한 판만 더! 이번엔 내가 이겨, 진짜로.',pos:50},
+{id:'serin',f:'yeou',n:'민세린',role:'홍보팀 후기 담당, 32세',was:'곤란한 이를 보면 돕는다.',now:'구경꾼 머릿수에는 확실히 도움이 됨',x:1,body:'171cm, 58kg / 늘씬한 체형',bio:'겁먹은 후기만 골라 읽는 사람. 사람은 겁먹었을 때 가장 솔직하다고 믿는다. 흥미가 식으면 그대로 자리를 뜬다.',q:'초반은 지루했는데, 비명부터는 볼만했어요.',pos:44},
+{id:'mija',f:'none',n:'오미자',role:'1층 매점 사장, 42세',was:'들은 말은 모두 퍼뜨린다.',now:'입은 무거운데 눈이 가벼움. 잘생기면 일단 통과',x:1,body:'158cm, 57kg / 글래머스 체형',bio:'손님이 전부 귀신인데 혼자 모른다. 요즘 젊은 애들이 좀 창백하다고만 여긴다. 한번 자기 사람이 되면 무조건 편을 든다.',q:'이모라니, 자기~ 나 아직 한창이야.',pos:60},
+{id:'yeonhwa',f:'none',n:'연화',role:'인턴, 귀신, 겉보기 20대 후반',was:'기록 없음.',now:'뽑은 사람이 없음. 근데 개근임',x:0,body:'165cm, 48kg / 가냘픈 체형',bio:'아무도 뽑은 적이 없는데 매일 출근한다. 사원증에 적히면 자기가 정해져 버릴까 봐 발급을 미룬다. 인간의 생활은 무엇이든 직접 겪어보고 싶어 한다.',q:'붕어빵을 먹었습니다. 붕어는 없었습니다. 좋았습니다.',pos:40},
+{id:'mugyeong',f:'none',n:'차무경',role:'저승 파견직, 저승차사를 모시는 무당, 39세',was:'찾아온 이는 모두 데려간다.',now:'명단은 칼같이 내밀면서 기한은 매번 미뤄 줌',x:1,body:'182cm, 74kg / 마른 근육질',bio:'지하 목욕탕에 사무실을 차렸다. 저승에 데려갈 명단을 내밀지만 다들 바쁘다며 미룬다. 더 많이 살리는 쪽이 옳다고 여기고, 버릴 사람에 자기 자신도 넣는다.',q:'서명해. 바쁘면 다음 주.',pos:55},
+{id:'gyuheon',f:'none',n:'안규헌',role:'외부 감사관, 45세',was:'해를 끼칠 사람이 아니다.',now:'세상에서 제일 다정하게 성불을 권함',x:1,body:'180cm, 75kg / 군살 없는 체격',bio:'귀신을 단속해 온 집안의 후손. 감사하러 와서 직원들의 고민을 끝까지 들어 주고, 마지막에 꼭 성불을 권한다. 귀신이 늘수록 더 자주 온다.',q:'많이 힘드셨지요. 이제 그만 올라가시지요.',pos:50}];
+
+// 소속 문양
+const EM={
+ceo:c=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 4C14 4 6 11 6 21C6 31 14 37 23 37C29 37 34 34 36 30C25 32 17 26 17 17C17 11 20 7 25 4Z" fill="${c}"/><path d="M25 11H35L26 21H36" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+baekho:c=>`<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="${c}"><path d="M8 3C15 12 15 24 6 37C9 25 10 14 8 3Z"/><path d="M19 2C27 13 27 27 17 39C20 26 21 14 19 2Z"/><path d="M30 4C38 14 37 26 28 37C31 26 32 15 30 4Z"/></g></svg>`,
+baem:c=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M21 21C17 21 17 15 22 15C29 15 29 27 20 27C9 27 9 9 22 9C38 9 37 34 19 34C12 34 7 31 4 26" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></svg>`,
+yeou:c=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M21 2C23 11 33 15 33 26C33 34 27 38 20 38C12 38 7 33 7 25C7 18 12 16 13 9C17 12 18 15 18 18C21 14 22 8 21 2ZM20 22C16 26 14 28 15 32C16 36 25 36 25 31C25 28 22 26 20 22Z" fill="${c}" fill-rule="evenodd"/></svg>`,
+none:c=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M33 12C27 2 10 3 6 16C2 30 16 39 27 34C34 31 37 24 35 18C34 26 28 32 21 32C12 31 8 24 10 17C13 8 25 6 33 12Z" fill="${c}"/></svg>`};
+
+// 종이 테두리와 소속별 장식 (전부 선으로 직접 그림)
+const INK='#3a2a1b';
+const smooth=(pts,n=8)=>{const o=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let j=0;j<n;j++){const t=j/n,h=k=>.5*(2*p1[k]+(p2[k]-p0[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t*t+(3*p1[k]-p0[k]-3*p2[k]+p3[k])*t**3);o.push([h(0),h(1)])}}o.push(pts[pts.length-1]);return o};
+function rect(x,y,w,h,k){const side=(a,b)=>{const n=wob(),p=[];for(let i=0;i<=18;i++){const t=i/18;p.push([lerp(a[0],b[0],t)+(a[0]==b[0]?n(t)*.9:0),lerp(a[1],b[1],t)+(a[1]==b[1]?n(t)*.9:0)])}return`<path d="${brush(p,t=>k*(1+.35*Math.sin(t*23)))}" fill="${INK}"/>`};return side([x-k/2,y],[x+w+k/2,y])+side([x+w,y],[x+w,y+h])+side([x+w+k/2,y+h],[x-k/2,y+h])+side([x,y+h],[x,y])}
+function stripes(mir){ // 호랑이 줄무늬
+  let s='';const one=(x,y,l,a,w)=>{const p=[];for(let i=0;i<=16;i++){const t=i/16;p.push([x+Math.cos(a)*l*t+Math.sin(t*3)*l*.05,y+Math.sin(a)*l*t+Math.sin(t*Math.PI)*l*.17])}s+=`<path d="${brush(p,t=>w*(1-t)**.75*(1+.16*Math.sin(t*15)))}"/>`};
+  [[0,18,150,.5,26],[0,74,118,.42,24],[0,130,150,.24,21],[0,182,82,.2,19],[0,232,104,.08,15],[0,276,56,0,12]].forEach(([x,y,l,a,w])=>one(x,y,l*.72,a,w));
+  [[62,0,96,1.12,22],[116,0,120,.98,19],[172,0,70,1,15],[222,0,56,1.05,11]].forEach(([x,y,l,a,w])=>one(x,y,l*.6,a,w));
+  return`<g fill="#33200f" transform="${mir?'translate(560 700) rotate(180)':''}">${s}</g>`}
+function snake(mir){ // 테두리를 감고 오르는 뱀
+  const c=mir?[[560,420],[532,470],[541,520],[528,570],[541,620],[520,664],[470,680],[420,668],[372,682],[324,670],[284,680],[250,676]]:[[318,690],[262,672],[206,684],[150,668],[92,682],[38,664],[18,610],[34,552],[18,494],[34,434],[18,374],[34,314],[20,254],[34,194],[24,140],[36,92],[70,64],[108,72]];
+  const p=smooth(c,9),n=p.length,W=t=>(mir?t<.02?20:20*(1-t)**.62+1:20*Math.min(1,.12+t*2.4)*(t>.93?1-(t-.93)*4.5:1));
+  let s=`<path d="${brush(p,t=>W(t)+4)}" fill="#122e25"/><path d="${brush(p,W)}" fill="#3e7d62"/>`;
+  for(let i=2;i<n-3;i+=2){const a=p[i],b=p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,w=W(i/(n-1))*.46;s+=`<path d="M${f(a[0]-uy*w)} ${f(a[1]+ux*w)}Q${f(a[0]+ux*w*1.1)} ${f(a[1]+uy*w*1.1)} ${f(a[0]+uy*w)} ${f(a[1]-ux*w)}" fill="none" stroke="#15362b" stroke-width="1.3"/>`;if(i%6==2)s+=`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(w*.42)}" fill="#c99a44"/>`}
+  if(!mir){s+=`<g transform="translate(108 72) rotate(14)"><path d="M34 2C42 0 46 -4 53 -5M42 0C47 3 50 6 56 6" fill="none" stroke="#a82a22" stroke-width="2.4" stroke-linecap="round"/><path d="M-12 -9C-2 -17 20 -15 35 -3C38 1 36 5 31 8C16 14 -4 15 -12 9Z" fill="#3e7d62" stroke="#122e25" stroke-width="2.4"/><path d="M34 3C24 7 14 7 6 5" fill="none" stroke="#122e25" stroke-width="1.6"/><ellipse cx="13" cy="-5" rx="5" ry="3.9" fill="#e6c25c" stroke="#122e25" stroke-width="1.3"/><ellipse cx="13.6" cy="-5" rx="1.2" ry="3.4" fill="#10150f"/></g>`}
+  return s}
+function fox(mir){ // 여우 꼬리와 여우불
+  let s='';const tail=(pts,w)=>{const p=smooth(pts,10),W=t=>w*Math.sin(Math.PI*Math.min(1,.05+t*.95))**.72*(.5+t*.72)+.6;s+=`<path d="${brush(p,t=>W(t)+3.4)}" fill="#4c160c"/><path d="${brush(p,W)}" fill="#c4562c"/>`;const q=p.slice(Math.floor(p.length*.7)),m=q.length-1;s+=`<path d="${brush(q,t=>W(.7+t*.3)*Math.min(1,.55+t*1.5))}" fill="#f6e6c6"/>`;
+    for(let k=-1;k<=1;k++){const a=p.slice(4,Math.floor(p.length*(.62-.05*Math.abs(k)))).map((v,i,r)=>{const u=r[Math.min(r.length-1,i+1)],o=r[Math.max(0,i-1)],l=Math.hypot(u[0]-o[0],u[1]-o[1])||1,z=k*w*.2*Math.sin(Math.PI*i/r.length);return[v[0]-(u[1]-o[1])/l*z,v[1]+(u[0]-o[0])/l*z]});s+=`<path d="${brush(a,t=>2*Math.sin(Math.PI*clamp(t,.03,.97)))}" fill="#7a2a14"/>`}};
+  const fire=(x,y,z)=>{s+=`<g transform="translate(${x} ${y}) scale(${z})"><path d="M1 -22C4 -12 14 -7 13 5C12 14 5 18 -1 18C-9 18 -14 12 -13 4C-12 -3 -7 -5 -7 -12C-3 -9 -2 -6 -2 -3C1 -8 2 -14 1 -22Z" fill="#cf4a2a" stroke="#5c1a0e" stroke-width="1.6"/><path d="M0 -3C2 3 7 5 6 10C5 14 -5 14 -6 9C-6 5 -2 3 0 -3Z" fill="#f4cf7c"/></g>`};
+  if(!mir){tail([[60,716],[20,650],[14,570],[40,500],[34,430],[14,392]],40);tail([[110,722],[82,664],[120,628],[180,652],[236,668],[282,650]],36);tail([[14,722],[-4,640],[8,520],[2,440],[22,340],[16,292]],30);fire(502,62,1);fire(528,110,.62);fire(462,34,.55)}
+  else{tail([[480,722],[528,664],[546,590],[522,520],[528,462],[548,424]],38);tail([[440,722],[474,676],[430,652],[380,668],[336,684],[300,672]],30);fire(500,92,1);fire(528,146,.6);fire(534,52,.5)}
+  return s}
+function drift(mir){ // 구름, 물결, 연꽃
+  let s='';const cloud=(x,y,z,d)=>{for(let j=0;j<3;j++)s+=`<path d="M${x-d*j*14*z} ${y+j*11*z}h${f(-d*(120-j*24)*z)}q${f(-d*22*z)} ${-1*z} ${f(-d*20*z)} ${-14*z}q${f(d*5*z)} ${-11*z} ${f(d*16*z)} ${-3*z}" fill="none" stroke="#56708a" stroke-width="${2.2*z}" stroke-linecap="round" opacity="${1-j*.22}"/>`};
+  cloud(mir?566:250,34,1,1);cloud(mir?566:-6,mir?92:70,.9,mir?1:-1);
+  const x0=300,x1=560;for(let r=0;r<4;r++){for(let x=x0+(r%2?0:23);x<x1;x+=46){const e=(x-x0)/(x1-x0);if(e<r*.0+.02||e<(3-r)*.2)continue;for(let k=1;k<4;k++)s+=`<path d="M${f(x-23*k/3)} ${656+r*17}a${f(23*k/3)} ${f(19*k/3)} 0 0 1 ${f(46*k/3)} 0" fill="${k==3?'none':'none'}" stroke="#4d6d80" stroke-width="1.7" opacity="${f(.35+e*.6)}"/>`}}
+  s+=mir?flower(508,652,44,8):leaf(478,676,56,.4,6)+flower(506,650,48,8);return s}
+function trip(mir){ // 출장길: 철길, 전봇대, 기차, 초승달
+  let s='';const c='#6b3370',ln=(p,w,o=1)=>`<path d="${brush(p,t=>w*(1+.2*Math.sin(t*27)))}" fill="${c}" opacity="${o}"/>`,seq=(x0,x1,y)=>Array.from({length:24},(_,i)=>[lerp(x0,x1,i/23),y+Math.sin(i*.9)*.8]);
+  for(let x=6;x<560;x+=24)s+=ln([[x+5,674],[x,694]],5,.45);
+  s+=ln(seq(-4,564,678),3)+ln(seq(-4,564,689),3.6);
+  const pole=(x,h)=>{s+=ln([[x,676],[x+1,676-h/2],[x,676-h]],4.6)+ln([[x-15,686-h],[x+15,685-h]],3.4)+ln([[x-11,697-h],[x+11,696-h]],2.8)};
+  if(!mir){pole(20,330);pole(540,160)}
+  else{pole(540,300);s+=`<g transform="translate(346 622)"><path d="M4 48V16Q4 4 16 4H132Q152 6 164 32Q168 42 164 48Z" fill="${c}"/><path d="M4 34H166" stroke="#e9d8b1" stroke-width="2.4"/>${[16,44,72,100].map(x=>`<rect x="${x}" y="12" width="19" height="15" rx="2" fill="#f0d48c"/>`).join('')}<path d="M129 12H137Q147 15 152 27H129Z" fill="#f0d48c"/>${[28,56,112,140].map(x=>`<circle cx="${x}" cy="50" r="6" fill="#33203a"/>`).join('')}</g><path d="M500 62C478 64 466 80 468 97C470 116 487 127 504 124C513 122 520 117 523 110C505 114 490 104 489 88C488 76 493 67 500 62Z" fill="#c8963e" transform="translate(-26 14)"/>`}
+  return s}
+const DECO={ceo:trip,baekho:stripes,baem:snake,yeou:fox,none:drift};
+const memo={};
+function deco(kind,mir,pic){const key=kind+mir+pic;if(memo[key])return memo[key];R=rng(key.length*31+kind.charCodeAt(1));uid=Math.max(uid,5000);
+  let s=rect(30,28,500,644,4)+rect(39,37,482,626,1.5);if(pic)s+=rect(56,52,448,456,2.6);
+  if(kind!='list')s+=DECO[kind](mir);else s+=(()=>{let o='';for(let k=0;k<4;k++)o+=`<g transform="translate(${k%2?530:30} ${k>1?672:28}) scale(${k%2?-1:1} ${k>1?-1:1})"><path d="M10 62V26Q10 10 26 10H62M18 48V30Q18 18 30 18H48M18 48q12 2 12 -9t-9 -8M48 18q2 12 -9 12t-8 -9" fill="none" stroke="#8a5f24" stroke-width="2.6" stroke-linecap="round"/></g>`;return o})();
+  return memo[key]=`<svg class="deco" viewBox="0 0 560 700" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`}
+R=rng(5);const RULE=c=>`<svg class="rule" viewBox="0 0 430 12" preserveAspectRatio="none" aria-hidden="true"><path d="${brush(Array.from({length:30},(_,i)=>[i/29*430,6+Math.sin(i*.6)*1.1]),t=>5.5*(1-t)**.6*(1+.2*Math.sin(t*33))+.5)}" fill="${c}"/></svg>`;
+
+const face=(p,cur)=>`<button class="face" data-go="${P.indexOf(p)+1}" ${cur?'aria-current="true"':''} style="--fc:${FC[p.f].c}"><i><img src="img/${p.id}-s.webp" alt="" style="object-position:${p.pos}% 40%"></i>${p.n}</button>`;
+const group=k=>`<div class="grp ${k}" style="--fc:${FC[k].c}"><h3 class="fac">${EM[k](FC[k].c)}${FC[k].n}</h3><p>${FC[k].m}</p><div class="row">${P.filter(p=>p.f==k).map(p=>face(p)).join('')}</div></div>`;
+function pageL(i){if(!i)return`<div class="page l list">${deco('list',0,0)}<div class="txt">${group('ceo')}${group('baekho')}${group('baem')}</div></div>`;
+  const p=P[i-1];return`<div class="page l ${p.f}"><div class="pic"><img src="img/${p.id}.webp" alt="${p.n}" style="object-position:${p.pos}% 50%"></div>${deco(p.f,0,1)}<div class="old"><small>인사 기록</small><span class="was${p.x?' x':''}">${p.was}</span><p class="now">${p.now}</p></div></div>`}
+function pageR(i){if(!i)return`<div class="page r list">${deco('list',1,0)}<div class="txt">${group('yeou')}${group('none')}</div></div>`;
+  const p=P[i-1],c=FC[p.f];return`<div class="page r ${p.f}" style="--fc:${c.c}">${deco(p.f,1,0)}<div class="txt"><p class="fac">${EM[p.f](c.c)}${c.n}</p><h2>${p.n}</h2><p class="role">${p.role}</p><p class="role body">${p.body}</p>${RULE(c.c)}<p class="bio">${p.bio}</p><blockquote>“${p.q}”</blockquote>${p.f=='ceo'?'<p class="acting">서로 자기가 대표 대행이라는 셋</p>':''}<div class="mates">${P.filter(o=>p.f=='ceo'?/팀장,/.test(o.role):o.f==p.f).map(o=>face(o,o==p)).join('')}</div></div></div>`}
+
+const sp=$('.spread'),stage=$('#stage');let cur=0,busy=false;
+const small=()=>matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches;
+const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const settle=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>sp.classList.add('on')));
+function paint(){sp.innerHTML=pageL(cur)+pageR(cur);bar();settle()}
+function bar(){const k=cur?P[cur-1].f:'all';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));$('#num').textContent=cur?`${cur} / ${P.length}`:'차례';$('#prev').disabled=cur==0;$('#next').disabled=cur==P.length;[cur,cur+1].forEach(i=>{if(P[i])new Image().src=`img/${P[i].id}.webp`})}
+async function go(n){n=clamp(n,0,P.length);if(busy||n==cur)return;const d=n>cur?1:-1,o=cur;cur=n;bar();busy=true;
+  if(n)await Promise.race([Object.assign(new Image,{src:`img/${P[n-1].id}.webp`}).decode().catch(()=>{}),new Promise(r=>setTimeout(r,700))]);
+  sp.classList.remove('on');
+  if(calm||small()){sp.innerHTML=pageL(n)+pageR(n);stage.scrollTop=0;if(!calm)await sp.animate([{transform:`translateX(${d*46}px) rotate(${d*1.2}deg)`,opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'}).finished}
+  else{const t=document.createElement('div');t.className='leafturn';t.style.cssText=d>0?'left:560px;transform-origin:0 50%':'left:0;transform-origin:100% 50%';
+    const front=el(d>0?pageR(o):pageL(o)),back=el(d>0?pageL(n):pageR(n));t.append(front,back);
+    sp.querySelector(d>0?'.page.r':'.page.l').replaceWith(el(d>0?pageR(n):pageL(n)));sp.append(t);
+    await t.animate([{transform:'rotateY(0)'},{transform:`rotateY(${-180*d}deg)`}],{duration:950,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'}).finished;
+    sp.querySelector(`:scope>.page.${d>0?'l':'r'}`).replaceWith(el(d>0?pageL(n):pageR(n)));t.remove()}
+  busy=false;settle()}
+const fitBook=()=>stage.style.setProperty('--s',small()?innerWidth/560:clamp(Math.min((innerWidth-70)/1150,(innerHeight-150)/724),.4,1.5));
+$('#tabs').innerHTML=`<button data-k="all" data-go="0">차례</button>`+Object.keys(FC).map(k=>`<button data-k="${k}" data-go="${P.findIndex(p=>p.f==k)+1}">${EM[k](FC[k].c)}${FC[k].n}</button>`).join('');
+const read=on=>{body.classList.toggle('read',on);$('#book').inert=!on;$('#world').inert=on;if(on){sp.classList.remove('on');paint();sp.focus({preventScroll:true})}else $('#open').focus({preventScroll:true})};
+$('#book').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('#open').onclick=()=>read(true);$('#shut').onclick=()=>read(false);$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(!body.classList.contains('read'))return;if(e.key=='Escape')read(false);if(e.key=='ArrowRight')go(cur+1);if(e.key=='ArrowLeft')go(cur-1)});
+let sx=0,sy=0;stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});stage.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.6)go(cur+(x<0?1:-1))});
+addEventListener('resize',fitBook);fitBook();
+
+mkSprites();build();if(!calm)requestAnimationFrame(tick);
+</script>
+</body>
+</html>
